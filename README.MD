@@ -1,248 +1,258 @@
-# Lottery program
+# 年会抽奖
 
-**This project has been refactored with Vue 3 + Vite**
+> 3D 球体抽奖程序，支持奖品配置、人员名单 Excel 导入、抽奖结果 Excel 导出
 
-Annual dinner lottery program, 3D sphere raffle, support for configuration of prize information, import participants information by `Excel`, and export lottery results by `Excel`
-If programm is helpful for you😎😎😎, it will be greatful to comment us with⭐**star**⭐ 😘😘😘😍🥰🎉🎈🎃
+## 功能特点
 
-[点击跳转至中文使用文档](https://github.com/moshang-xc/lottery/blob/vue/README-ZH_CN.MD)
+- **3D 球体抽奖**：基于 Three.js CSS3D 渲染，名牌球立体旋转，支持鼠标拖拽交互
+- **奖项灵活配置**：奖品类型、数量、图片均可自定义
+- **人员名单导入**：通过 Excel 文件导入参与抽奖的人员信息
+- **结果实时导出**：抽奖结果可实时下载为 Excel 文件
+- **防重复抽取**：已中奖人员自动从球体中移除，不再参与后续抽取
+- **现场重抽**：中奖人员不在现场可重新抽取
+- **特别奖追加**：所有奖品抽完后，可继续抽取特别奖（红包、追加奖品等），默认每次 1 个
+- **数据持久化**：刷新或重启服务不会丢失数据，仅点击「重置」按钮才会清空抽奖记录
+- **节日氛围**：金色粒子飘落、烟花、红幕舞台背景等动效
 
-> Try it now:  [https://moshang-ax.github.io/lottery/](https://moshang-ax.github.io/lottery/)
+## 技术栈
 
-## Technology Stack
+| 层级 | 技术 |
+|------|------|
+| 前端框架 | Vue 3 + Vite |
+| 3D 渲染 | Three.js（CSS3DRenderer） |
+| 后端服务 | Node.js + Express |
+| 数据处理 | node-xlsx（Excel 读写） |
 
-Front-end: Vue 3 + Vite + Three.js (CSS3D)
-Back-end: Node + Express
+## 快速开始
 
-- The front-end was refactored into components with **Vue 3**, and the build tool was migrated from webpack to **Vite** for faster cold start and better HMR
-- The 3D ball is rendered with **Three.js** (CSS3D); to keep the visuals identical to the original version, `Three.js` and its helper libraries (`CSS3DRenderer.js`, `TrackballControls.js`, `tween.js`) are still loaded as global scripts from `product/public/lib`
-- The data service is provided by **Express** with the same API contract as the old version (no breaking changes)
+### 环境要求
 
-## Function Description:
+- **Node.js** >= 16.14.0
+- **npm** >= 8.x
 
-1. The result can ben save and downloaded to excel synchronously🎉
-2. The winner will not participate in the drawing, and the drawing person can be drawn again if he/she not on site🎁
-3. Refresh or trun off the server will save the winner data and will not resrt the lottery data, only by click the reset button on the page can the  lottery data be reset🧧
-4. The number of prizes is able to configure🎈
-5. After all the prizes have been drawn, you can continue to draw special prizes(For example:Red pockets, additional prizes, etc). By default, one is extracted at once🧨
+### 安装依赖
 
-## Preview
-
-> Try it now:  [https://moshang-ax.github.io/lottery/](https://moshang-ax.github.io/lottery/)
-
-![lottery.gif](https://raw.githubusercontent.com/moshang-xc/blog/master/share/lottery.gif)
-
-![index.jpg](https://raw.githubusercontent.com/moshang-xc/blog/master/share/index.jpg)
-
-![start.jpg](https://raw.githubusercontent.com/moshang-xc/blog/master/share/start.jpg)
-
-![end.jpg](https://raw.githubusercontent.com/moshang-xc/blog/master/share/end.jpg)
-
-## Install
-```
-git clone https://github.com/moshang-xc/lottery.git
-
+```bash
+# 克隆项目
 cd lottery
 
-# Server plugin installation
-cd server
+# 安装前端依赖
+cd product
 npm install
 
-# Front-end plugin installation
-cd ../product
+# 安装后端依赖
+cd ../server
 npm install
+```
 
-# Package (build dist output, used by npm run serve)
+### 启动方式
+
+#### 开发模式（推荐调试时使用）
+
+前端使用 Vite 开发服务器（支持热更新），自动在后台启动 Express 数据服务。
+
+```bash
+cd product
+npm run dev
+```
+
+启动后访问终端提示的地址（默认 `http://localhost:9000`）。
+
+#### 生产模式（正式活动使用）
+
+先构建前端产物，再用 Express 托管静态文件并提供数据服务。
+
+```bash
+# 1. 构建前端
+cd product
 npm run build
 
-# Running (Express serves dist, initial port 8888, auto-switches and prints the actual port if occupied)
+# 2. 启动服务（默认端口 8888，端口被占用时自动切换）
 npm run serve
-
-# Developing & debugging (Vite dev server on 9000 by default, auto-starts the Express data service, ports fall back automatically when occupied)
-npm run dev
-
 ```
 
-## Directory Structure
-```
-Lottery
-├── product                          # Front-end (Vue 3 + Vite)
-│   ├── index.html                   # Vite entry page
-│   ├── vite.config.js               # Build / dev server config
-│   ├── public                       # Static assets, copied as-is on build
-│   │   ├── img                      # Prize images
-│   │   ├── css                      # Global styles
-│   │   ├── data
-│   │   └── lib                      # Global libs: three.js / CSS3DRenderer / tween
-│   └── src
-│       ├── main.js                  # App entry
-│       ├── App.vue
-│       ├── api
-│       │   └── index.js             # Request wrapper for back-end APIs
-│       ├── lottery                  # Lottery core logic (3D engine, state)
-│       │   ├── engine.js            # 3D name-ball engine (Three.js CSS3D)
-│       │   ├── store.js             # Global reactive state
-│       │   ├── config.js
-│       │   └── index.css
-│       └── components               # Vue components
-│           ├── ControlPanel.vue
-│           ├── MusicControl.vue
-│           ├── PrizeBar.vue
-│           ├── QipaoList.vue
-│           └── StarCanvas.vue
-└── server                           # Back-end (Express data service)
-    ├── config.js                    # Prize configuration
-    ├── server.js                    # Service entry (auto-switches port when occupied)
-    ├── help.js
-    ├── data                         # Users / lottery result data
-    └── cache
+或手动启动：
+
+```bash
+cd product/dist
+node ../../server/index.js 8888
 ```
 
-> 1. product is the Front-end page directory (Vue 3 + Vite)
-> 2. Static assets under public are copied as-is into the build output
-> 3. vite.config.js is the build / dev server config file
-> 4. server is the data service directory, config.js is the prize configuration file
+启动后访问 `http://localhost:8888`。
 
-## Configuration Information
-### Lottery personnel list information configuration
-The lottery list information is in the **`server/data/user.xlsx`** file, information could only fill in base on the format, file name and title are not able to revise
+## 配置说明
 
-### Prize information configuration
-Prize information is filled in the **server/config.js** file, and the file name cannot be modified.
+### 1. 奖项配置
 
-**The configuration of the prizes is described as follows:**
-
-| Parameter | Value Type | Description                                                  |
-| --------- | ---------- | ------------------------------------------------------------ |
-| type      | Number     | Type of prize, unique identifier, 0 is the placeholder for the default special prize, other prizes cannot be used |
-| count | Number | Prizes amount                                                 |
-| text  | String |  Prizes name                                     |
-| title | String | Prizes description                                              |
-| img   | String | Image URL of the prize, image is under**img** catalog                |
-
+编辑 **`server/config.js`** 文件：
 
 ```js
-// Prize information, the first item is reserved and cannot be modified. Other items can be modified as required
-// Prize in
-let prizes = [{
-        type: 0,
-        count: 1000,
-        title: "",
-        text: "Special Price"
-    },
-    {
-        type: 1,
-        count: 2,
-        text: "Special Price"
-        title: "Mystery jackpot"
-        img: "../img/secrit.jpg"
-    },
-    {
-        type: 2,
-        count: 5,
-        text: "First prize"
-        title: "Mac Pro",
-        img: "../img/mbp.jpg"
-    }
-    ...
+// 奖品列表
+const prizes = [
+  {
+    type: 0,        // 奖品类型标识，0 为特别奖占位符（不可修改），其他奖品 type 不可重复
+    count: 1000,    // 奖品数量（特别奖用于兜底，建议设大）
+    text: "特别奖",  // 奖项名称（显示在界面上）
+    title: "",      // 奖品描述（中奖弹窗中显示）
+    img: ""         // 奖品图片路径（相对于 product/public/img/）
+  },
+  {
+    type: 1,
+    count: 2,
+    text: "特等奖",
+    title: "iPhone 17 Pro Max",
+    img: "../img/prize_1.jpg"   // 图片放在 product/public/img/ 目录下
+  },
+  // ... 更多奖项
 ];
+
+// 每次抽取个数，与 prizes 数组一一对应
+const EACH_COUNT = [1, 1, 2, 5, 10];
+
+// 卡片上显示的公司名称
+const COMPANY = "你的公司名";
 ```
 
-### The configuration of the number of prizes drawn each time
+**注意事项：**
+- `type: 0` 的特别奖为系统预留项，不可删除或修改 type 值
+- `EACH_COUNT` 数组长度必须与 `prizes` 数组长度一致
+- 奖品图片放在 `product/public/img/` 目录下，`img` 字段填写相对路径
 
-**EACH_COUNT**It is used to configure the number of lottery draws each time, which corresponds to the prizes one by one. For example, the number of lottery draws corresponding to the above prize configuration is as follows：
+### 2. 抽奖名单
+
+编辑 **`server/data/users.xlsx`** 文件，格式如下：
+
+| 工号 | 姓名 | 部门 |
+|------|------|------|
+| 001 | 张三 | 技术部 |
+| 002 | 李四 | 市场部 |
+| 003 | 王五 | 财务部 |
+
+**注意事项：**
+- 文件名必须为 `users.xlsx`，不可修改
+- 列头必须为「工号」「姓名」「部门」，不可修改
+- 支持任意行数，程序会自动读取全部数据
+
+### 3. 背景音乐
+
+将音乐文件替换 **`product/public/data/music.mp3`** 即可。
+
+- 格式要求：MP3
+- 文件名必须为 `music.mp3`
+- 界面右下角有音乐开关按钮
+
+### 4. 奖品图片
+
+将奖品图片放入 **`product/public/img/`** 目录，然后在 `server/config.js` 的 `prizes` 中引用：
 
 ```js
-const EACH_COUNT = [1, 1, 5];
+{
+  type: 1,
+  count: 2,
+  text: "特等奖",
+  title: "MacBook Pro",
+  img: "../img/macbook.jpg"  // 对应 product/public/img/macbook.jpg
+}
 ```
 
-Configuration above means the order of the number of prizes to be drawn at one time is：one special prize per time, one grand prize per time and 5 first prize per time.
+**支持的图片格式：** JPG、PNG、JPEG
 
-### Enterprise Identity Configuration
-
-This identification is used to display on the lottery card. 
-
-```js
-const COMPANY = "MoShang";
-```
-
-
-## Docker Deployment plan
-
-### Summary
-
-This project is support to deploy by Docker. Docker is a platform with lightweight containerization, allows you to quickly deploy, test and run the applications. This text will introduce how to deploy the project by Docker.
-
-### System Requirement
-
-Before you use the Docker to deploy the project, you need to ensure you have download below software:
-
-- Docker (Please refer Docker official file to get the installation instructions)
-- Docker Compose
-
-### Installation
-
-1. Download and unzip the source code for the project
-
-2. Access the project directory after unzipped the file
-
-3. Execute the following command to build the Docker mirror image:
-
-   ```
-   ./build.sh [TAG]
-   ```
-
-   It will use Dockerfile to set up the Docker mirror image named `lottery:[TAG]`. If no tag is specified, the 'latest' tag is used by default
-   
-4. Execute the following command to run the local container:
-
-   ```
-   ./dev.sh [TAG]
-   ```
-
-   This will start the container and deploy the application in the Docker container. You can test loacally to ensure all running fulently.  
-Please be pay attention that all applicaiton in the container will monitor port 8888 and port 443.
-
-5. Execute the following command to tag the Docker mirror image and push it to the remote Docker repository
-
-   ```
-   ./tagpush.sh [TAG]
-   ```
-
-   It will tag the Docker mirror image and push it to the remote Docker repository, please build up your repo at https://hub.docker.com/ if you want to us Docker official hub.
-
-6. Ensure it has a file named `docker-compose.yml` and add below information:
-
-   ```
-   version: '3.8'
-   
-   volumes:
-     lottery_log:
-   
-   services:
-     lottery:
-       container_name: lottery
-       expose:
-         - 8888
-       ports:
-         - "28458:8888"
-         - "443:443"
-       volumes:
-         - "lottery_log:/var/log"
-       image: "panda1024/lottery:[TAG]" 
-       restart: always
-   ```
-
-  Kindly take note that `[TAG]` should be replaced with the name of the mirror image you pushed to the Docker repository
-
-7. Run the following command in the project directory on the server to deploy the application using Docker Compose:
+## 目录结构
 
 ```
+lottery/
+├── product/                           # 前端（Vue 3 + Vite）
+│   ├── index.html                     # Vite 入口页面
+│   ├── vite.config.js                 # Vite 配置（含后端代理）
+│   ├── package.json
+│   ├── public/                        # 静态资源（构建时原样拷贝）
+│   │   ├── img/                       # 奖品图片
+│   │   ├── data/
+│   │   │   └── music.mp3              # 背景音乐
+│   │   └── lib/                       # Three.js 等全局库
+│   └── src/
+│       ├── main.js                    # 应用入口
+│       ├── App.vue                    # 根组件
+│       ├── api/index.js               # 后端接口封装
+│       ├── lottery/                   # 抽奖核心逻辑
+│       │   ├── engine.js              # 3D 球体引擎
+│       │   └── store.js               # 全局状态管理
+│       └── components/                # Vue 组件
+│           ├── ControlPanel.vue       # 控制面板
+│           ├── MusicControl.vue       # 音乐控制
+│           ├── PrizeBar.vue           # 奖品栏
+│           └── FestiveBackground.vue  # 节日背景动效
+├── server/                            # 后端（Express）
+│   ├── config.js                      # ⭐ 奖项配置
+│   ├── server.js                      # 服务入口
+│   ├── index.js                       # 启动文件
+│   ├── data/
+│   │   └── users.xlsx                 # ⭐ 抽奖名单
+│   └── package.json
+├── build.sh                           # Docker 构建脚本
+├── dev.sh                             # Docker 运行脚本
+├── docker-compose.yml                 # Docker Compose 配置
+└── README.MD                          # 本文件
+```
+
+## Docker 部署
+
+### 构建镜像
+
+```bash
+./build.sh [TAG]
+# 例如：./build.sh v1.0
+```
+
+### 本地运行
+
+```bash
+./dev.sh [TAG]
+# 默认端口：5003 -> 8888
+```
+
+### 服务器部署
+
+```bash
+# 推送镜像到 Docker Hub
+./tagpush.sh [TAG]
+
+# 服务器上启动
 docker-compose up -d
 ```
 
-This will start a Docker Compose stack and deploy the project into it. Note that port 8888 and port 443 of the container are mapped to port 8888 and port 443 on the server. If you wish to use a different port, please change the `docker-compose.yml` file accordingly.
+## 常见问题
 
+### Q: 启动后页面空白？
+A: 检查浏览器控制台是否有报错，通常是依赖未安装或端口被占用。
+
+### Q: 奖品图片不显示？
+A: 确认图片路径正确，图片放在 `product/public/img/` 目录下，`config.js` 中使用 `../img/xxx.jpg` 引用。
+
+### Q: 如何重置抽奖数据？
+A: 点击界面右下角的「重置」按钮，会清空所有抽奖记录。
+
+### Q: 端口被占用怎么办？
+A: 程序会自动尝试下一个可用端口，终端会打印实际监听的端口号。
+
+### Q: 如何修改公司名称？
+A: 编辑 `server/config.js` 中的 `COMPANY` 变量。
+
+
+
+## 预览
+
+### 首页（所有人员卡片）
+
+![首页](./screenshots/home.png)
+
+### 抽奖中（3D 球体旋转）
+
+![抽奖中](./screenshots/lottery.png)
+
+### 中奖结果
+
+![中奖结果](./screenshots/winner.png)
 
 ## License
 
